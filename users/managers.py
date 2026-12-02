@@ -8,6 +8,7 @@ class CustomUserManager(BaseUserManager):
         email = self.normalize_email(email)
         user = self.model(email=email, **extra_fields)
         user.set_password(password)
+        phone_number = extra_fields.get("phone_number")
         user.save()
         return user
 
@@ -15,6 +16,7 @@ class CustomUserManager(BaseUserManager):
         extra_fields.setdefault("is_active", True)
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
+        phone_number = extra_fields.get("phone_number", None)
 
         if extra_fields.get("is_active") is not True:
             raise ValueError("Superuser must have is_active=True.")
@@ -22,5 +24,10 @@ class CustomUserManager(BaseUserManager):
             raise ValueError("Superuser must have is_staff=True.")
         if extra_fields.get("is_superuser") is not True:
             raise ValueError("Superuser must have is_superuser=True.")
+        if not  extra_fields.get("phone_number") :
+            raise ValueError("Superuser must have phone_number.")
+        
 
         return self.create_user(email, password, **extra_fields)
+    
+    
