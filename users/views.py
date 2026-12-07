@@ -6,6 +6,8 @@ from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
 from rest_framework.authtoken.models import Token
 from rest_framework.generics import CreateAPIView
+from django.core.cache import cache
+
 
 from .serializers import (
     RegisterValidateSerializer,
@@ -67,10 +69,8 @@ class RegistrationAPIView(CreateAPIView):
             # Create a random 6-digit code
             code = ''.join(random.choices(string.digits, k=6))
 
-            ConfirmationCode.objects.create(
-                user=user,
-                code=code
-            )
+            key = f"confirmation_code_{user.id}"
+            cache.set(key, code, timeout=300)  
 
         return Response(
             status=status.HTTP_201_CREATED,
@@ -90,6 +90,24 @@ class ConfirmUserAPIView(CreateAPIView):
 
         user_id = serializer.validated_data['user_id']
 
+        code = serializer.validated_data['code']
+        key = f"confirmation_code_{user_id}"
+        redis_code = cache.get(key)
+
+        if redis_code is None:
+            return Response(
+                {'error': 'Код подтверждения истек или не найден.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        if str(redis_code) != str(code):
+            return Response(
+                {'error': 'Неверный код подтверждения.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        cache.delete(key)
+
+    
+
         with transaction.atomic():
             user = CustomUser.objects.get(id=user_id)
             user.is_active = True
@@ -97,7 +115,7 @@ class ConfirmUserAPIView(CreateAPIView):
 
             token, _ = Token.objects.get_or_create(user=user)
 
-            ConfirmationCode.objects.filter(user=user).delete()
+            
 
         return Response(
             status=status.HTTP_200_OK,

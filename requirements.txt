@@ -3,6 +3,7 @@ attrs==26.1.0
 Django==6.1.2
 django-jazzmin==3.0.5
 django-querycount==0.8.3
+django-redis==7.0.0
 djangorestframework==3.18.3
 djangorestframework_simplejwt==5.5.1
 drf-yasg==1.21.18
@@ -15,6 +16,7 @@ PyJWT==2.15.1
 python-dotenv==1.2.4
 pytz==2026.6
 PyYAML==6.0.4
+redis==8.2.0
 referencing==0.37.0
 rpds-py==2026.9.1
 sqlparse==0.6.0
