@@ -17,5 +17,4 @@ venv/
 
 db.sqlite3
 .idea
-docker-compose.yaml
-Dockerfile
+dump.rdb

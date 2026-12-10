@@ -69,14 +69,17 @@ class RegistrationAPIView(CreateAPIView):
             # Create a random 6-digit code
             code = ''.join(random.choices(string.digits, k=6))
 
-            key = f"confirmation_code_{user.id}"
-            cache.set(key, code, timeout=300)  
+            ConfirmationCode.objects.create(
+                user=user,
+                code=code
+            )
+            from users.tasks import send_otp_mail
+            send_otp_mail.delay(email, code, user.id)
 
         return Response(
             status=status.HTTP_201_CREATED,
             data={
-                'user_id': user.id,
-                'confirmation_code': code
+                'ваш код и id отправлены': "ожидайте",
             }
         )
 

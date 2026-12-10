@@ -1,4 +1,5 @@
 from collections import OrderedDict
+from django.conf.locale import ca
 from django.db import transaction
 from rest_framework.response import Response
 from rest_framework import status
@@ -96,6 +97,7 @@ class ProductListCreateAPIView(ListCreateAPIView):
         return Response(data=ProductSerializer(product).data,
                         status=status.HTTP_201_CREATED)
 
+<<<<<<< HEAD
     def get(self, request, *args , **kwargs):
         from django.core.cache import cache
         cached_data = cache.get("product_list")
@@ -107,6 +109,22 @@ class ProductListCreateAPIView(ListCreateAPIView):
         return response
             
 
+=======
+    def get(self, request, *args, **kwargs):
+        from product.tasks import download
+        download.delay()
+
+        from django.core.cache import cache
+        cached_data = cache.get("prodcut_list")
+        if cached_data:
+            print("REDIS")
+            return Response(data=cached_data)
+        response = super().get(request, *args, **kwargs)
+        if response.data.get("total", 0) > 0:
+            cache.set("prodcut_list", response.data, 300)
+        print("POSTGRES")
+        return response
+>>>>>>> upstream/main
 
 class ProductDetailAPIView(RetrieveUpdateDestroyAPIView):
     queryset = Product.objects.select_related('category').all()
