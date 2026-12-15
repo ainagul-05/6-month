@@ -22,7 +22,7 @@ from celery.beat import crontab
 app.conf.beat_schedule = {
     "delete unactive users": {
         "task": "users.tasks.delete_unactive_users",
-        "schedule": crontab(minute="30")
+        "schedule": crontab(minute="*")
     }
 }
 
